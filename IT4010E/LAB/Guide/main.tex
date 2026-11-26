@@ -1,0 +1,250 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    columns=fullflexible
+}
+
+\begin{document}
+\begin{center}
+    {\large\textbf{IT4010E -- Introduction to Cryptography and Security}}\\[2pt]
+    {\large\textbf{Lab 05: Extended Euclidean Algorithm and Modular Inverse}}\\[4pt]
+    School of Information and Communication Technology, HUST\\[5pt]
+
+    \textbf{Group 11 -- Team 11th}\\[4pt]
+
+    \begin{tabular}{ll}
+        \textbf{Vu Quang Tung} & \textbf{202416760} \\
+        \textbf{Dao Minh Quan} & \textbf{202416737} \\
+        \textbf{Nguyen Tuan Son} & \textbf{202416748}
+    \end{tabular}
+\end{center}
+
+\vspace{2pt}
+\hrule
+\vspace{6pt}
+
+\section{Task 1 -- Extended Euclidean Algorithm}
+
+The Euclidean algorithm computes the greatest common divisor (GCD) by repeatedly replacing $(a,b)$ with $(b,a\bmod b)$. The extended Euclidean algorithm additionally finds integers $x$ and $y$ such that
+\[
+d=\gcd(a,b)=ax+by.
+\]
+Both algorithms were implemented iteratively, as required by the lab. The two provided test cases returned the expected results:
+
+\begin{lstlisting}
+extended_euclid(99, 78)   = (3, -11, 14)
+extended_euclid(899, 493) = (29, -6, 11)
+\end{lstlisting}
+
+For each input size, random coprime integers were generated and the extended Euclidean identity was checked. The reported times are averages over 20 repetitions on the machine used for this run.
+
+\section{Task 2 -- Modular Inverse}
+
+If $\gcd(a,n)=1$, the extended Euclidean algorithm gives $ax+ny=1$. Taking both sides modulo $n$ yields
+\[
+ax\equiv 1\pmod n,
+\]
+so the modular inverse is $x\bmod n$. The function \texttt{mod\_inv(a,n)} was implemented using the extended Euclidean algorithm and raises \texttt{ValueError} when the inverse does not exist. Its output was checked against \texttt{pow(a,-1,n)} and by verifying $a\cdot a^{-1}\bmod n=1$.
+
+\begin{table}[H]
+\centering
+\caption{Average running time for Task 1 and Task 2}
+\label{tab:timings}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{r r r r}
+\toprule
+Input size (bits) & Extended Euclid (ms) & \texttt{mod\_inv} (ms) & \texttt{pow(a,-1,n)} (ms) \\
+\midrule
+512   & 0.080 & 0.086 & 0.057 \\
+1,024 & 0.239 & 0.238 & 0.113 \\
+2,048 & 0.796 & 0.888 & 0.461 \\
+4,096 & 2.989 & 2.902 & 2.021 \\
+8,192 & 10.714 & 9.945 & 6.156 \\
+\bottomrule
+\end{tabular}
+\renewcommand{\arraystretch}{1.0}
+\normalsize
+\end{table}
+
+The measurements show that execution time increases with operand size. The built-in modular inverse was faster than the Python implementation in this run, which is expected because it is implemented in optimized native code.
+
+The lab also compares extended Euclid with Fermat's little theorem for the prime
+\[
+p=2^{2203}-1.
+\]
+For a random 2000-bit integer $a$, the two methods returned the same inverse.
+
+\begin{table}[H]
+\centering
+\caption{Modular inverse modulo the Mersenne prime $p=2^{2203}-1$}
+\label{tab:fermat}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l r}
+\toprule
+Method & Running time (ms) \\
+\midrule
+Extended Euclid using \texttt{mod\_inv} & 0.886 \\
+Fermat's little theorem, \texttt{pow(a,p-2,p)} & 46.561 \\
+\bottomrule
+\end{tabular}
+\renewcommand{\arraystretch}{1.0}
+\normalsize
+\end{table}
+
+\subsection*{Question 1: Why would recursive Euclid fail for 8192-bit inputs?}
+
+The Euclidean algorithm for the specified inputs may perform approximately 4800 divisions. A recursive implementation would require a similar number of nested function calls, exceeding Python's default recursion limit (commonly around 1000) and raising \texttt{RecursionError}. An iterative implementation avoids this limitation by using a loop.
+
+\subsection*{Question 2: Which inverse method is faster, and which supports composite moduli?}
+
+In this experiment, extended Euclid was much faster than Fermat exponentiation: approximately 0.886 ms versus 46.561 ms. Fermat's method computes $a^{p-2}\bmod p$ using modular exponentiation, while extended Euclid obtains the inverse through successive divisions. Extended Euclid also works for composite moduli, provided $\gcd(a,n)=1$. The Fermat formula $a^{-1}\equiv a^{p-2}\pmod p$ relies on the modulus being prime and $a$ being nonzero modulo $p$.
+
+\section{Task 3 -- Factoring Moduli That Share a Prime}
+
+The file \texttt{moduli.txt} contains 300 RSA-like moduli. Every unordered pair was checked, requiring
+\[
+\frac{300(300-1)}{2}=44\,850
+\]
+GCD calculations. If two moduli $N_i=pq_i$ and $N_j=pq_j$ share a prime $p$, then $\gcd(N_i,N_j)=p$. This immediately gives the other factor of each modulus by division.
+
+The pairwise scan detected nine affected moduli. Indices below are zero-based, matching the Python implementation. The table groups moduli by their shared prime; each cofactor was obtained by dividing the corresponding modulus by that shared prime, and the implementation verified $p q=N_i$.
+
+\begin{table}[H]
+\centering
+\caption{Moduli with a shared prime factor}
+\label{tab:shared}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{c c c}
+\toprule
+Shared-prime group & Modulus index & Other indices sharing the factor \\
+\midrule
+A & 5   & 160, 279 \\
+A & 160 & 5, 279 \\
+A & 279 & 5, 160 \\
+B & 17  & 211 \\
+B & 211 & 17 \\
+C & 42  & 133 \\
+C & 133 & 42 \\
+D & 88  & 254 \\
+D & 254 & 88 \\
+\bottomrule
+\end{tabular}
+\renewcommand{\arraystretch}{1.0}
+\normalsize
+\end{table}
+
+Groups A--D denote four distinct shared prime factors. The exact decimal values of the prime factors and their corresponding cofactors are printed by \texttt{lab05.py}; each factorization was checked by multiplying the two factors and comparing the product with the original modulus.
+
+\begin{table}[H]
+\centering
+\caption{Pairwise GCD and batch GCD running times}
+\label{tab:gcd-performance}
+\footnotesize
+\renewcommand{\arraystretch}{1.08}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l r}
+\toprule
+Method & Running time (s) \\
+\midrule
+Student's iterative GCD, all 44,850 pairs & 16.592 \\
+Python \texttt{math.gcd}, all 44,850 pairs & 1.341 \\
+Batch GCD with product and remainder trees & 1.333 \\
+\bottomrule
+\end{tabular}
+\renewcommand{\arraystretch}{1.0}
+\normalsize
+\end{table}
+
+The built-in \texttt{math.gcd} was faster than the student implementation, while batch GCD detected the same nine affected indices in less time than the custom pairwise scan. These times are machine-dependent and should be treated as measurements rather than universal performance guarantees.
+
+\subsection*{Question 3: How many GCDs are needed for six million numbers?}
+
+For $n$ numbers, the pairwise method performs
+\[
+\frac{n(n-1)}{2}
+\]
+GCD calculations. For $n=6\,000\,000$, this is
+\[
+\frac{6\,000\,000\cdot5\,999\,999}{2}
+=17\,999\,997\,000\,000.
+\]
+Using the measured custom-GCD time, the average time per pair is approximately
+\[
+\frac{16.592}{44\,850}\approx 3.70\times10^{-4}\text{ seconds}.
+\]
+A direct extrapolation gives a runtime of roughly 211 years. This is only a rough estimate: it assumes that the average cost per GCD remains similar as the dataset grows. It nevertheless demonstrates why the quadratic pairwise approach is unsuitable for millions of moduli.
+
+\section{Bonus -- Batch GCD}
+
+The pairwise method requires $O(N^2)$ GCD computations for $N$ moduli. Bernstein's batch GCD replaces repeated pairwise comparisons with a \textbf{product tree} and a \textbf{remainder tree}. The implementation follows the two-tree construction in the lab rather than computing the large total product modulo every $N_i^2$ independently.
+
+\subsection*{Product Tree (bottom-up)}
+
+Starting from the moduli $N_1,\ldots,N_N$, neighbouring entries are multiplied in pairs to create the next level. This continues until the root contains
+\[
+P=\prod_{i=1}^{N}N_i.
+\]
+For an odd number of nodes, the final unpaired node is carried to the next level. The tree retains every level for use in the subsequent remainder propagation.
+
+\subsection*{Remainder Tree (top-down)}
+
+The remainder tree starts at the root with $r_{\mathrm{root}}=P$. For each child whose product-tree value is $v$, the parent's remainder $r$ is reduced as
+\[
+r_{\mathrm{child}}=r\bmod v^2.
+\]
+This operation is repeated level by level until the leaves are reached. Because each child product divides its parent product, the remainders at the leaves satisfy
+\[
+z_i=P\bmod N_i^2.
+\]
+Consequently, the algorithm avoids performing $N$ independent reductions of the full product $P$ by $N_i^2$.
+
+\subsection*{Computing the Batch GCDs}
+
+At each leaf, $z_i$ is divisible by $N_i$, and the desired result is
+\[
+g_i=\gcd\left(\frac{z_i}{N_i},N_i\right)
+=\gcd\left(\frac{P}{N_i}\bmod N_i,N_i\right).
+\]
+Thus $g_i>1$ identifies a modulus sharing a factor with at least one other modulus. The tree construction reduces the repeated work and, using efficient large-integer arithmetic, supports near-linearithmic scaling in the number of moduli (up to integer-multiplication costs).
+
+The required example produced:
+\begin{lstlisting}
+batch_gcd([21, 33, 65, 323])
+[3, 3, 1, 1]
+\end{lstlisting}
+
+The full two-tree implementation was tested against direct modular-remainder calculations on additional small random inputs. For the 300 supplied moduli, it identified exactly the same nine affected indices as the pairwise method:
+\[
+\{5,17,42,88,133,160,211,254,279\}.
+\]
+The measured running time of the revised implementation was approximately $1.333$ seconds. This measurement was made separately from the original pairwise timings, so the comparison is illustrative rather than a controlled benchmark.
+
+\subsection*{Question 4: What if a modulus shares both prime factors?}
+
+If $N_i=pq$ shares $p$ with one modulus and $q$ with another, the batch result can be $g_i=N_i$ rather than a proper factor. The result then reveals that $N_i$ is vulnerable but does not separate its factors. Pairwise GCD comparisons against the other moduli can recover a proper factor $p$ (or $q$); dividing $N_i$ by that factor yields the other prime.
+
+
+\end{document}

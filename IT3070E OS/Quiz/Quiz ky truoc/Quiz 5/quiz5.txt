@@ -1,0 +1,29 @@
+3. Which memory allocation method encounters memory fragmentation?
+A: Continuous
+
+4. What happens when a process closes a file?
+A: The corresponding element in the system-wide open file table will be reduced by one
+
+5. An element in the root directory has the following value. What are the properties of the file?
+A: archive and read-only
+
+6. The root element has the following value. What is the file name?
+A: FOOBAR.TXT
+
+7. In indexing allocation _____________
+A: all pointers to distributed data blocks are placed together in one location
+
+8. In FAT systems, clusters within a partition are numbered starting from
+A: 2
+
+9. What happens in a one-level directory?
+A: All files must have unique names
+
+10. In the root directory, if an element has an attribute of 0F and the first byte has a value of 0x43, it means this is
+A: Long filename element
+
+11. Consider a disk with blocks 2, 3, 4, 5, 8, 9, 10, 11, 12, 13, 17, 18, 25, 26 and 27 free and the remaining blocks allocated. Thus, the free space bitmap will be
+A: 001111001111110001100000011100000…
+
+12. Using FAT, random access times will be
+A: Reduced
