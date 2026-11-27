@@ -118,19 +118,6 @@
     .content[data-pane] .book, .content[data-pane] main { display:block; }
     .lesson, .book { border:0; }
   }
-  .page-ask { margin:1rem clamp(1rem,2.6vw,2.25rem) 0; border:1px solid var(--line); border-radius:.5rem; background:#f6faf8; padding:.72rem .85rem; }
-  .page-ask summary { color:var(--green); font-weight:700; cursor:pointer; }
-  .page-ask p { margin:.55rem 0; }
-  .ask-form label { display:block; margin:.65rem 0 .32rem; font-size:.9rem; font-weight:650; }
-  .ask-form textarea { display:block; width:100%; border:1px solid #aebdc0; border-radius:.4rem; padding:.52rem .65rem; resize:vertical; min-height:5.5rem; font:inherit; color:var(--ink); background:white; }
-  .ask-form .button { margin-top:.58rem; }
-  .ask-hint, .ask-status { color:var(--muted); font-size:.875rem; }
-  .ask-status:empty { display:none; }
-  .ask-answer { margin-top:.8rem; background:white; border:1px solid var(--line); border-radius:.4rem; padding:.72rem .85rem; }
-  .ask-answer h2 { margin:0 0 .35rem; font-size:1rem; }
-  .ask-answer p { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
-  @media (max-width:36rem) { .content[data-pane="split"] .page-ask { margin:.65rem .55rem 0; padding:.56rem; } }
-  @media print { .page-ask { display:none; } }
 </style>
 </head>
 <body>
@@ -184,20 +171,6 @@
             <p id="kicker"></p>
             <h1 id="page-title"></h1>
           </div>
-          <details class="page-ask" id="page-ask">
-            <summary id="ask-title">Hỏi ChatGPT về trang này</summary>
-            <p class="ask-hint" id="ask-hint">Mỗi câu hỏi gửi kèm nội dung trang đang đọc. Câu trả lời biến mất khi bạn đổi trang hoặc tải lại.</p>
-            <form class="ask-form" id="ask-form" method="post" autocomplete="off" aria-describedby="ask-hint" hidden>
-              <label for="ask-question">Câu hỏi của bạn</label>
-              <textarea id="ask-question" rows="3" maxlength="2000" autocomplete="off" placeholder="Ví dụ: Giải thích kỹ hơn công thức ở giữa trang" required></textarea>
-              <button class="button primary" id="ask-submit" type="submit">Gửi câu hỏi</button>
-            </form>
-            <p class="ask-status" id="ask-status" role="status"></p>
-            <section class="ask-answer" id="ask-answer" aria-labelledby="ask-answer-title" hidden>
-              <h2 id="ask-answer-title">Câu trả lời</h2>
-              <p id="ask-response" aria-live="polite"></p>
-            </section>
-          </details>
           <div class="lesson-body">
             <section class="lecture" aria-labelledby="lecture-title">
               <h2 id="lecture-title">Lời giảng</h2>
@@ -551,100 +524,24 @@
   }
   get("menu-toggle").addEventListener("click",() => menu.showModal());
 
-  const askPanel = get("page-ask");
-  const askForm = get("ask-form");
-  const askQuestion = get("ask-question");
-  const askSubmit = get("ask-submit");
-  const askStatus = get("ask-status");
-  const askAnswer = get("ask-answer");
-  const askResponse = get("ask-response");
-  let askAvailability = "Đang kiểm tra backend…";
-  let activeQuestion = null;
+  const lastPageKey = "understanding-cryptography.last-page";
 
-  function clearQuestion() {
-    activeQuestion?.abort();
-    activeQuestion = null;
-    askQuestion.value = "";
-    askResponse.textContent = "";
-    askAnswer.hidden = true;
-    askSubmit.disabled = false;
-    askStatus.textContent = askAvailability;
-    askForm.hidden = Boolean(askAvailability);
-  }
-
-  async function detectAskBackend() {
-    const help = "Chạy python3 cryptography_reader.py và mở địa chỉ cục bộ hiện trong terminal để dùng mục hỏi đáp.";
-    if (location.protocol === "file:") {
-      askAvailability = help;
-    } else {
-      try {
-        const response = await fetch("/api/status",{cache:"no-store"});
-        if (!response.ok) throw new Error("Backend unavailable");
-        const status = await response.json();
-        askAvailability = status.enabled === true ? "" : status.message || help;
-      } catch {
-        askAvailability = help;
-      }
-    }
-    if (!activeQuestion) askStatus.textContent = askAvailability;
-    askForm.hidden = Boolean(askAvailability);
-  }
-
-  askPanel.addEventListener("toggle",() => {
-    if (askPanel.open) detectAskBackend();
-  });
-  askForm.addEventListener("submit",async (event) => {
-    event.preventDefault();
-    if (activeQuestion || askAvailability) return;
-    const question = askQuestion.value.trim();
-    if (!question) {
-      askStatus.textContent = "Nhập câu hỏi về trang đang đọc.";
-      return;
-    }
-    const page = pages[current].number;
-    const request = new AbortController();
-    activeQuestion = request;
-    askSubmit.disabled = true;
-    askResponse.textContent = "";
-    askAnswer.hidden = true;
-    askStatus.textContent = "Đang đợi câu trả lời…";
+  function savedIndex() {
     try {
-      const response = await fetch("/api/ask",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({page,question}),
-        cache:"no-store",
-        signal:request.signal,
-      });
-      const result = await response.json();
-      if (activeQuestion !== request || pages[current].number !== page) return;
-      if (!response.ok || result.page !== page || typeof result.answer !== "string") {
-        askStatus.textContent = result.error || "Chưa nhận được câu trả lời. Hãy thử lại.";
-        return;
-      }
-      askStatus.textContent = "";
-      askAnswer.hidden = false;
-      askResponse.textContent = result.answer;
+      return byPrint.get(Number(localStorage.getItem(lastPageKey)));
     } catch {
-      if (activeQuestion === request) {
-        askStatus.textContent = "Không kết nối được backend. Kiểm tra terminal và thử lại.";
-      }
-    } finally {
-      if (activeQuestion === request) {
-        activeQuestion = null;
-        askSubmit.disabled = false;
-      }
+      return undefined;
     }
-  });
-  window.addEventListener("pagehide",clearQuestion);
+  }
 
   function render(index, focus) {
-    if (index !== current) {
-      askPanel.open = false;
-      clearQuestion();
-    }
     current = index;
     const page = pages[index];
+    try {
+      localStorage.setItem(lastPageKey, String(page.number));
+    } catch {
+      // Reading still works when the browser disables storage.
+    }
     const chapter = chapters[page.chapter];
     const chapterLabel = chapter.number ? "Chương " + chapter.number : chapter.title;
     const extra = extras[page.number];
@@ -652,7 +549,6 @@
     get("crumb").textContent = chapterLabel + " / " + (chapter.number ? chapter.title : "Understanding Cryptography");
     get("kicker").textContent = chapterLabel + " · Trang " + page.number;
     get("page-title").textContent = page.title;
-    get("ask-title").textContent = "Hỏi ChatGPT về trang " + page.number;
     get("cryptology-tree").hidden = page.number !== 3;
     const notes = get("lecture-text");
     notes.replaceChildren();
@@ -793,7 +689,11 @@
     event.preventDefault();
     go(current + step);
   });
-  render(byHash() ?? 0,false);
+  const initialIndex = byHash() ?? savedIndex() ?? 0;
+  if (!location.hash && initialIndex !== 0) {
+    history.replaceState(null,"",urlFor(pages[initialIndex]));
+  }
+  render(initialIndex,false);
 </script>
 </body>
 </html>

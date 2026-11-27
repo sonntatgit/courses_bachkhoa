@@ -124,10 +124,36 @@ for (const [index, [start, label]] of sections.entries()) {
 function go(page) {
   if (page >= 0 && page <= notes.length) location.hash = page ? 'slide-' + page : 'tong-hop';
 }
-function render() {
-  const match = /^#slide-(\d+)$/.exec(location.hash);
+const bookmarkKey = 'it3080e.chapter-5.position';
+
+function openingPosition() {
+  if (location.hash) return location.hash;
+  let saved;
+  try {
+    saved = localStorage.getItem(bookmarkKey);
+  } catch {
+    return '';
+  }
+  if (!saved) return '';
+  const page = Number(/^#slide-(\d+)$/.exec(saved)?.[1]);
+  if (!(page >= 1 && page <= notes.length) && saved !== '#tong-hop') return '';
+  try {
+    history.replaceState(history.state, '', saved);
+  } catch {
+    // The saved position still works if a local file cannot update its URL.
+  }
+  return saved;
+}
+
+function render(position = location.hash) {
+  const match = /^#slide-(\d+)$/.exec(position);
   const requested = match ? Number(match[1]) : 1;
-  current = location.hash === '#tong-hop' ? 0 : (requested >= 1 && requested <= notes.length ? requested : 1);
+  current = position === '#tong-hop' ? 0 : (requested >= 1 && requested <= notes.length ? requested : 1);
+  try {
+    localStorage.setItem(bookmarkKey, current === 0 ? '#tong-hop' : '#slide-' + current);
+  } catch {
+    // Navigation also works when the browser blocks persistent storage.
+  }
   const overview = current === 0;
   pages.value = overview ? 'tong-hop' : String(current);
   get('overview').hidden = !overview;
@@ -230,6 +256,6 @@ get('quiz').addEventListener('submit', event => {
   get('feedback').textContent = message;
   get('feedback').dataset.result = result;
 });
-render();
+render(openingPosition());
 
 </script></body></html>
