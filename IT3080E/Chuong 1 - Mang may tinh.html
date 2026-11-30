@@ -39,20 +39,39 @@ dialog img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(9
 a{color:var(--teal)} footer{margin:20px 0;color:var(--muted);font-size:.9rem}
 @media(max-width:980px){.lesson{grid-template-columns:1fr}.shell{grid-template-columns:205px minmax(0,1fr);gap:20px}}
 @media(max-width:620px){header{padding:14px 16px}.shell{display:block;padding:16px}nav{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}.controls select{order:1}.lesson{gap:12px}}
-</style>
+.overview-link{display:block;background:#e8ede6;border:1px solid #bdcec2;border-radius:8px;font-weight:650;padding:9px 12px;text-decoration:none;margin-bottom:8px}
+.overview-link[aria-current]{background:var(--teal);color:white}
+.review{max-width:920px;padding:clamp(18px,3vw,34px)}
+.review h2{font-size:1.23rem;line-height:1.35;margin-top:25px}.review>p:first-child{margin-top:0}
+.review dl{margin-bottom:0}.review dt{font-weight:650;margin-top:12px}.review dd{margin:3px 0}
+.review .walk li{margin-bottom:12px}.sources,.reading a,.review li a{font-size:.94em}
+.reading h3{margin-bottom:0}.reading p{margin-top:3px}
+
+[hidden]{display:none!important}</style>
 </head>
 <body>
 <header><div><strong>IT3080E · Mạng máy tính</strong><p>Bài giảng theo slide cô DTD Linh</p></div><p>Chương 1</p></header>
 <div class="shell">
-<aside><h2>Mục lục chương</h2><nav id="sections" aria-label="Các phần trong chương"></nav></aside>
+<aside><h2>Mục lục chương</h2><a class="overview-link" id="overview-link" href="#tong-hop">Tổng hợp kiến thức</a><nav id="sections" aria-label="Các phần trong chương"></nav></aside>
 <main>
-<div class="controls"><button type="button" id="prev">← Trước</button><select id="pages" aria-label="Chọn slide"></select><button type="button" id="next">Sau →</button></div>
-<p class="kicker" id="position"></p>
+<div class="controls"><button type="button" id="prev">← Trước</button><select id="pages" aria-label="Chọn slide"><option value="tong-hop">Tổng hợp kiến thức</option></select><button type="button" id="next">Sau →</button></div>
+<section id="overview" aria-labelledby="overview-title" hidden><p class="kicker">IT3080E · Tổng hợp Chương 1</p><h1 id="overview-title">Một lượt mở web đi qua mạng như thế nào?</h1>
+<article class="review"><p>Bạn mở trang môn học trên laptop. Trình duyệt biết tên trang, còn dây mạng chỉ mang tín hiệu. Để nối hai đầu câu chuyện, hãy theo một yêu cầu từ lúc còn là tên miền đến khi trở thành những bit trên chặng truyền đầu tiên.</p>
+<h2>Từ một LAN đến Internet</h2><p>Trong mạng cục bộ (LAN), laptop là một host, đường nối tới switch là một liên kết. Nếu nhiều máy đều nối về một switch thì hình trạng (topology) là hình sao. Giao thức quy định dạng thông điệp, thứ tự trao đổi và cách mỗi bên phản ứng khi nhận. Khi máy chủ ở mạng khác, router nối LAN với các mạng kế tiếp. Internet lớn lên theo cách các mạng kết nối với nhau. Hình ARPANET cho ta thấy ở quy mô nhỏ sự khác nhau giữa máy đầu cuối và nút trung chuyển. <a href="#slide-4">Lần theo các nút ARPANET</a> · <a href="#slide-31">Đọc hình trạng và giao thức</a>.</p>
+<p>Khi đọc các biểu đồ Internet Việt Nam, hãy nhìn đơn vị ở trục tung trước. Một thuê bao gia đình có thể phục vụ nhiều người. Lưu lượng qua một tuyến quốc tế lại đo một đại lượng khác. Vì vậy, muốn so tốc độ tăng giữa hai năm, trước hết phải chọn đúng cùng một chuỗi số liệu. <a href="#slide-13">Đọc số thuê bao và người dùng</a> · <a href="#slide-19">Đọc lưu lượng quốc tế</a>.</p>
+<h2>Vì sao một gói phải chờ?</h2><p>Chuyển mạch kênh dành tài nguyên dọc tuyến cho cuộc liên lạc. Với chuyển mạch gói, một đường ra có thể lần lượt chở gói tải tệp của bạn và tin nhắn của người khác. Nếu cả hai gói cùng sẵn sàng, một gói phải đợi. Ở mỗi chặng, ta cộng thời gian xử lý, xếp hàng, đưa bit lên đường và lan truyền. <a href="#slide-52">Chuyển mạch kênh</a> · <a href="#slide-58">Chuyển mạch gói</a> · <a href="#slide-65">Bốn thành phần độ trễ</a>.</p>
+<p>Gói 1.000 byte qua đường 2 Mb/s cần 8.000/2.000.000 = <strong>4 ms</strong> để phát hết. Đường dài 200 km, tốc độ lan truyền 200.000 km/s thì mỗi bit mất thêm <strong>1 ms</strong> để sang đầu kia. Bỏ qua xử lý và hàng đợi, bit cuối đến sau 5 ms kể từ lúc phát bit đầu. RTT còn gồm hành trình phản hồi. <a href="#slide-64">Kiểm tra phép tính</a> · <a href="#slide-66">Đọc RTT trên trục thời gian</a>.</p>
+<h2>Tên miền, IP, cổng và MAC xuất hiện ở đâu?</h2><p>Giả sử bộ nhớ đệm chưa có kết quả, DNS giúp trình duyệt tìm IP máy chủ từ tên miền. Với HTTPS qua TCP, cổng đích thường là 443. Tầng giao vận đưa dữ liệu ứng dụng vào segment, IP bọc segment trong gói, rồi Ethernet bọc gói trong khung. Các tầng của OSI và TCP/IP cho ta cách mô tả cùng quá trình này ở những mức chi tiết khác nhau. <a href="#slide-76">Đối chiếu hai mô hình</a> · <a href="#slide-82">Theo thứ tự đóng gói</a>.</p>
+<p>Nếu máy chủ ở xa, gói IP ghi đích là máy chủ. Trong LAN Ethernet dùng IPv4, laptop có thể dùng ARP để tìm MAC của cổng router kế tiếp. Khung đầu tiên dùng MAC ấy làm đích. Router lấy gói IP ra, chọn đường và đóng khung mới cho liên kết tiếp theo. Tới máy chủ, thông tin giao vận giúp hệ điều hành giao dữ liệu về đúng socket. <a href="#slide-88">Xem router mở khung</a> · <a href="#slide-105">Ôn số cổng</a> · <a href="#slide-115">Lần lại hành trình mở web</a>.</p>
+<h2>Tự kiểm tra</h2><p>Máy đã biết IP của máy chủ ở mạng xa và biết IP của gateway, nhưng bảng ARP còn trống. Máy cần tìm MAC của ai? Nếu tăng tốc độ đường đầu từ 2 lên 4 Mb/s, trong ví dụ trên bit cuối đến sau bao lâu?</p>
+<details><summary>Xem lời giải</summary><p>Máy tìm MAC của cổng gateway cùng LAN để chuyển khung đầu tiên. Khi tốc độ tăng gấp đôi, trễ phát giảm từ 4 xuống 2 ms. Khoảng cách và tốc độ lan truyền giữ như đề bài nên trễ lan truyền vẫn là 1 ms. Bit cuối đến sau 3 ms theo cùng giả thiết.</p></details></article></section>
+<section id="slide-lesson"><p class="kicker" id="position"></p>
 <h1 id="title" aria-live="polite"></h1>
 <div class="lesson">
 <figure><button type="button" id="zoom" aria-label="Phóng to slide"><img id="slide" width="1080" height="810" alt=""></button><figcaption>Bấm vào ảnh để phóng to slide gốc.</figcaption></figure>
 <article><h2>Lời giảng</h2><div id="explanation"></div><details id="practice" hidden><summary id="question"></summary><p id="answer"></p></details></article>
 </div>
+</section>
 <footer>Dùng phím ← và → để chuyển slide. <a href="Slides/Ms.%20DTD%20Linh/Chapter%201%20-%20Concept%20of%20Computer%20Networks.pdf">Mở PDF gốc trong thư mục môn học</a>.</footer>
 </main>
 </div>
@@ -107,7 +126,7 @@ function openingPosition() {
   }
   if (!saved) return '';
   const page = Number(/^#slide-(\d+)$/.exec(saved)?.[1]);
-  if (!(page >= 1 && page <= notes.length)) return '';
+  if (!(page >= 1 && page <= notes.length) && saved !== '#tong-hop') return '';
   try {
     history.replaceState(history.state, '', saved);
   } catch {
@@ -118,15 +137,30 @@ function openingPosition() {
 
 function render(position = location.hash) {
   const requested = Number(position.match(/^#slide-(\d+)$/)?.[1]);
-  current = requested >= 1 && requested <= notes.length ? requested : 1;
+  const overview = position === '#tong-hop';
+  current = overview ? 0 : requested >= 1 && requested <= notes.length ? requested : 1;
   try {
-    localStorage.setItem(bookmarkKey, '#slide-' + current);
+    localStorage.setItem(bookmarkKey, overview ? '#tong-hop' : '#slide-' + current);
   } catch {
     // Navigation also works when the browser blocks persistent storage.
   }
   const sectionIndex = sections.findLastIndex(([start]) => start <= current);
+
+  get('prev').disabled = overview;
+  get('next').disabled = current === notes.length;
+  for (const [index, link] of [...nav.children].entries()) {
+    if (index === sectionIndex) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
+  pages.value = overview ? 'tong-hop' : String(current);
+  get('overview').hidden = !overview;
+  get('slide-lesson').hidden = overview;
+  if (overview) get('overview-link').setAttribute('aria-current', 'page');
+  else get('overview-link').removeAttribute('aria-current');
+  if (overview) {
+    return;
+  }
   const [title, explanation] = notes[current - 1];
-  pages.value = current;
   get('position').textContent = sections[sectionIndex][1] + ' · Slide ' + current + ' / ' + notes.length;
   get('title').textContent = title;
   const paragraphs = explanation.split('\n\n').map(body => {
@@ -144,12 +178,7 @@ function render(position = location.hash) {
   get('explanation').replaceChildren(...paragraphs);
   slide.alt = 'Slide ' + current + ' của cô DTD Linh · ' + title;
   slide.src = images[current - 1];
-  get('prev').disabled = current === 1;
-  get('next').disabled = current === notes.length;
-  for (const [index, link] of [...nav.children].entries()) {
-    if (index === sectionIndex) link.setAttribute('aria-current', 'true');
-    else link.removeAttribute('aria-current');
-  }
+
   const practice = get('practice');
   practice.hidden = !checks[current];
   practice.open = false;
@@ -159,10 +188,13 @@ function render(position = location.hash) {
   }
 }
 function go(page) {
-  if (page >= 1 && page <= notes.length) location.hash = 'slide-' + page;
+  if (page >= 0 && page <= notes.length) location.hash = page ? 'slide-' + page : 'tong-hop';
 }
-window.addEventListener('hashchange', () => render());
-pages.addEventListener('change', () => go(Number(pages.value)));
+window.addEventListener('hashchange', () => {
+  render();
+  window.scrollTo(0, 0);
+});
+pages.addEventListener('change', () => go(pages.value === 'tong-hop' ? 0 : Number(pages.value)));
 get('prev').addEventListener('click', () => go(current - 1));
 get('next').addEventListener('click', () => go(current + 1));
 get('zoom').addEventListener('click', () => {

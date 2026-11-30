@@ -39,20 +39,39 @@ dialog img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(9
 a{color:var(--teal)} footer{margin:20px 0;color:var(--muted);font-size:.9rem}
 @media(max-width:980px){.lesson{grid-template-columns:1fr}.shell{grid-template-columns:205px minmax(0,1fr);gap:20px}}
 @media(max-width:620px){header{padding:14px 16px}.shell{display:block;padding:16px}nav{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}.controls select{order:1}.lesson{gap:12px}}
-#practice,.exercise-index{display:block;border-top:1px solid var(--line);margin-top:18px;padding-top:16px}#practice[hidden]{display:none}#quiz{display:grid;gap:10px;margin-top:8px}#quiz input,#quiz select,#exercises{font:inherit;border:1px solid #84998f;background:white;color:inherit;border-radius:6px;padding:8px;width:100%}#quiz input{box-sizing:border-box}#quiz button{justify-self:start;color:white;background:var(--teal)}#feedback[data-result="wrong"]{color:#90391d}#feedback[data-result="right"]{color:#165d46} .lesson{grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr)} @media(max-width:980px){.lesson{grid-template-columns:1fr}}</style>
+#practice,.exercise-index{display:block;border-top:1px solid var(--line);margin-top:18px;padding-top:16px}#practice[hidden]{display:none}#quiz{display:grid;gap:10px;margin-top:8px}#quiz input,#quiz select,#exercises{font:inherit;border:1px solid #84998f;background:white;color:inherit;border-radius:6px;padding:8px;width:100%}#quiz input{box-sizing:border-box}#quiz button{justify-self:start;color:white;background:var(--teal)}#feedback[data-result="wrong"]{color:#90391d}#feedback[data-result="right"]{color:#165d46} .lesson{grid-template-columns:minmax(0,1.3fr) minmax(290px,1fr)} @media(max-width:980px){.lesson{grid-template-columns:1fr}}.overview-link{display:block;background:#e8ede6;border:1px solid #bdcec2;border-radius:8px;font-weight:650;padding:9px 12px;text-decoration:none;margin-bottom:8px}
+.overview-link[aria-current]{background:var(--teal);color:white}
+.review{max-width:920px;padding:clamp(18px,3vw,34px)}
+.review h2{font-size:1.23rem;line-height:1.35;margin-top:25px}.review>p:first-child{margin-top:0}
+.review dl{margin-bottom:0}.review dt{font-weight:650;margin-top:12px}.review dd{margin:3px 0}
+.review .walk li{margin-bottom:12px}.sources,.reading a,.review li a{font-size:.94em}
+.reading h3{margin-bottom:0}.reading p{margin-top:3px}
+
+[hidden]{display:none!important}</style>
 </head>
 <body>
 <header><div><strong>IT3080E · Mạng máy tính</strong><p>Bài giảng theo slide cô DTD Linh</p></div><p>Chương 2 · Tầng vật lý</p></header>
 <div class="shell">
-<aside><h2>Mục lục chương</h2><nav id="sections" aria-label="Các phần trong chương"></nav><label class="exercise-index" for="exercises">Đến bài tự luyện</label><select id="exercises"><option value="">Chọn bài theo slide</option></select></aside>
+<aside><h2>Mục lục chương</h2><a class="overview-link" id="overview-link" href="#tong-hop">Tổng hợp kiến thức</a><nav id="sections" aria-label="Các phần trong chương"></nav><label class="exercise-index" for="exercises">Đến bài tự luyện</label><select id="exercises"><option value="">Chọn bài theo slide</option></select></aside>
 <main>
-<div class="controls"><button type="button" id="prev">← Trước</button><select id="pages" aria-label="Chọn slide"></select><button type="button" id="next">Sau →</button></div>
-<p class="kicker" id="position"></p>
+<div class="controls"><button type="button" id="prev">← Trước</button><select id="pages" aria-label="Chọn slide"><option value="tong-hop">Tổng hợp kiến thức</option></select><button type="button" id="next">Sau →</button></div>
+<section id="overview" aria-labelledby="overview-title" hidden><p class="kicker">IT3080E · Tổng hợp Chương 2</p><h1 id="overview-title">Từ tiếng nói đến tín hiệu mà đầu thu đọc được</h1>
+<article class="review"><p>Giả sử bạn gửi tiếng nói từ micro sang một máy ở đầu kia. Hãy dừng ở ba nơi: tại micro để xem dữ liệu ban đầu có dạng gì, tại bộ phát để xem mỗi ký hiệu mang mấy bit, và tại đầu thu để xem nó đo đại lượng nào.</p>
+<h2>Đường truyền đặt ra những điều kiện nào?</h2><p>Nguồn tạo thông tin, bộ phát biến thông tin thành tín hiệu, kênh mang tín hiệu và bộ thu khôi phục dữ liệu. Cáp xoắn đôi mang tín hiệu điện, sợi quang dẫn ánh sáng, Wi-Fi truyền sóng vô tuyến trong không gian. Suy hao làm tín hiệu yếu dần. Với sợi quang, tán sắc còn có thể làm xung giãn rộng, khiến hai xung kế nhau khó tách ở đầu thu. <a href="#slide-4">Nhìn lại chuỗi truyền</a> · <a href="#slide-10">Dây xoắn đôi</a> · <a href="#slide-13">Sợi quang</a>.</p>
+<p>Hai đầu cần thống nhất cả cách nối lẫn cách trao đổi. Nối tiếp gửi các bit lần lượt, song song dùng nhiều đường đồng thời. Simplex truyền một chiều, half-duplex cho hai bên luân phiên, còn full-duplex cho phép hai chiều cùng lúc. Một liên kết điểm–điểm nối hai đầu, còn môi trường dùng chung phải phục vụ nhiều thiết bị. Giao diện quy định các đặc tính cơ khí, điện, chức năng và thủ tục để hai đầu hiểu nhau. <a href="#slide-24">Nối tiếp và song song</a> · <a href="#slide-28">Môi trường dùng chung</a> · <a href="#slide-31">Bốn mặt của giao diện</a>.</p>
+<h2>Micro tạo ra bit bằng cách nào?</h2><p>Với PCM, ta lấy mẫu tiếng nói theo thời gian, lượng tử hóa biên độ từng mẫu rồi mã hóa chỉ số mức thành bit. Ví dụ, lấy 8.000 mẫu/s và dùng 8 bit/mẫu sẽ có 256 mức và tạo 64.000 bit/s trước phần phụ thêm. Muốn chọn tần số lấy mẫu còn phải biết băng tần của tín hiệu nguồn. Điều chế delta lại gửi hướng tăng hoặc giảm của mức ước lượng sau mỗi mẫu. Bước quá nhỏ khó bám đoạn dốc, bước quá lớn làm ước lượng dao động quanh đoạn gần phẳng. <a href="#slide-61">Ba bước PCM</a> · <a href="#slide-64">Chọn bước delta</a>.</p>
+<h2>Máy thu nhìn vào mức, cạnh hay sóng mang?</h2><p>Trên đường truyền băng gốc, NRZ-L ánh xạ giá trị bit vào mức tín hiệu. Một dãy dài cùng giá trị ít có cạnh để đầu thu giữ nhịp. Manchester tạo chuyển mức giữa mỗi ô bit. Theo quy ước của bài, giữa ô đi từ thấp lên cao là 1, cao xuống thấp là 0. Hãy kẻ ranh giới ô trước khi đọc để không đếm nhầm một cạnh ở biên thành một bit mới. <a href="#slide-40">Đọc NRZ-L</a> · <a href="#slide-46">Quy ước Manchester</a> · <a href="#slide-53">Tự khôi phục chuỗi bit</a>.</p>
+<p>Khi dùng sóng mang để chở bit, ASK thay đổi biên độ, FSK thay đổi tần số, PSK thay đổi pha. Trên biểu đồ chòm sao, mỗi điểm là một trạng thái mà máy thu cần phân biệt. Với nguồn tương tự, AM, FM và PM lần lượt cho biên độ, tần số hoặc pha của sóng mang biến thiên theo tín hiệu nguồn. <a href="#slide-58">Đọc chòm sao</a> · <a href="#slide-59">So ba cách điều chế số</a> · <a href="#slide-65">Điều chế nguồn tương tự</a>.</p>
+<h2>Đổi từ bit/s sang baud</h2><p>Bit/s đếm số bit mỗi giây, baud đếm số ký hiệu mỗi giây. Với M trạng thái phân biệt được và ánh xạ độ dài cố định, mỗi ký hiệu chở log₂M bit khi M là lũy thừa của 2. Chẳng hạn bốn trạng thái chở 2 bit/ký hiệu, nên 600 baud cho 1.200 bit/s. Trong mô hình kênh băng gốc lý tưởng không nhiễu, giới hạn Nyquist là 2B log₂M bit/s với băng thông B Hz. Đây là phép tính về truyền ký hiệu trên kênh. Ở bước PCM, điều kiện lấy mẫu lại dùng băng tần của nguồn tương tự. <a href="#slide-48">Phân biệt hai đơn vị</a> · <a href="#slide-50">Giới hạn Nyquist</a>.</p>
+<h2>Tự kiểm tra</h2><p>Giữ nguồn PCM 64.000 bit/s ở trên. Nếu bộ phát dùng bốn trạng thái để mang hai bit mỗi ký hiệu, cần tốc độ bao nhiêu baud? Nếu chỉ dùng hai trạng thái thì sao? Bỏ qua mọi bit phụ.</p>
+<details><summary>Xem lời giải</summary><p>Bốn trạng thái cho 2 bit/ký hiệu, nên cần 64.000/2 = <strong>32.000 baud</strong>. Với hai trạng thái, mỗi ký hiệu chỉ mang 1 bit nên cần <strong>64.000 baud</strong>. Tốc độ lấy mẫu của micro vẫn là 8.000 mẫu/s trong cả hai trường hợp. Mẫu âm thanh và ký hiệu đường truyền được đếm ở hai bước khác nhau.</p></details></article></section>
+<section id="slide-lesson"><p class="kicker" id="position"></p>
 <h1 id="title" aria-live="polite"></h1>
 <div class="lesson">
 <figure><button type="button" id="zoom" aria-label="Phóng to slide"><img id="slide" width="1080" height="810" alt=""></button><figcaption>Bấm vào ảnh để phóng to slide gốc.</figcaption></figure>
 <article><h2>Lời giảng</h2><div id="explanation"></div><section id="practice" hidden><h2>Bài tự luyện</h2><form id="quiz"><label id="question" for="response"></label><div id="field"></div><button>Kiểm tra</button></form><p id="feedback" role="status"></p></section></article>
 </div>
+</section>
 <footer>Dùng phím ← và → để chuyển slide. <a href="Slides/Ms.%20DTD%20Linh/Chapter%202%20-%20Physical%20layer.pdf">Mở PDF gốc trong thư mục môn học</a>.</footer>
 </main>
 </div>
@@ -98,7 +117,7 @@ function openingPosition() {
   }
   if (!saved) return '';
   const page = Number(/^#slide-(\d+)$/.exec(saved)?.[1]);
-  if (!(page >= 1 && page <= notes.length)) return '';
+  if (!(page >= 1 && page <= notes.length) && saved !== '#tong-hop') return '';
   try {
     history.replaceState(history.state, '', saved);
   } catch {
@@ -109,15 +128,31 @@ function openingPosition() {
 
 function render(position = location.hash) {
   const requested = Number(position.match(/^#slide-(\d+)$/)?.[1]);
-  current = requested >= 1 && requested <= notes.length ? requested : 1;
+  const overview = position === '#tong-hop';
+  current = overview ? 0 : requested >= 1 && requested <= notes.length ? requested : 1;
   try {
-    localStorage.setItem(bookmarkKey, '#slide-' + current);
+    localStorage.setItem(bookmarkKey, overview ? '#tong-hop' : '#slide-' + current);
   } catch {
     // Navigation also works when the browser blocks persistent storage.
   }
   const sectionIndex = sections.findLastIndex(([start]) => start <= current);
+
+  get('prev').disabled = overview;
+  get('next').disabled = current === notes.length;
+  for (const [index, link] of [...nav.children].entries()) {
+    if (index === sectionIndex) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
+  pages.value = overview ? 'tong-hop' : String(current);
+  get('overview').hidden = !overview;
+  get('slide-lesson').hidden = overview;
+  if (overview) get('overview-link').setAttribute('aria-current', 'page');
+  else get('overview-link').removeAttribute('aria-current');
+  if (overview) {
+    exercises.value = '';
+    return;
+  }
   const [title, explanation] = notes[current - 1];
-  pages.value = current;
   get('position').textContent = sections[sectionIndex][1] + ' · Slide ' + current + ' / ' + notes.length;
   get('title').textContent = title;
   const paragraphs = explanation.split('\n\n').map(body => {
@@ -135,19 +170,17 @@ function render(position = location.hash) {
   get('explanation').replaceChildren(...paragraphs);
   slide.alt = 'Slide ' + current + ' của cô DTD Linh · ' + title;
   slide.src = images[current - 1];
-  get('prev').disabled = current === 1;
-  get('next').disabled = current === notes.length;
-  for (const [index, link] of [...nav.children].entries()) {
-    if (index === sectionIndex) link.setAttribute('aria-current', 'true');
-    else link.removeAttribute('aria-current');
-  }
+
   showExercise();
 }
 function go(page) {
-  if (page >= 1 && page <= notes.length) location.hash = 'slide-' + page;
+  if (page >= 0 && page <= notes.length) location.hash = page ? 'slide-' + page : 'tong-hop';
 }
-window.addEventListener('hashchange', () => render());
-pages.addEventListener('change', () => go(Number(pages.value)));
+window.addEventListener('hashchange', () => {
+  render();
+  window.scrollTo(0, 0);
+});
+pages.addEventListener('change', () => go(pages.value === 'tong-hop' ? 0 : Number(pages.value)));
 get('prev').addEventListener('click', () => go(current - 1));
 get('next').addEventListener('click', () => go(current + 1));
 get('zoom').addEventListener('click', () => {
